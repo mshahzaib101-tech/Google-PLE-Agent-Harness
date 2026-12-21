@@ -1,0 +1,18 @@
+name: praxis-ple-harness
+model_api: google-cloud/glm-5.2
+install: >-
+  uv venv --python 3.12 /opt/harness/venv
+  && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
+serve: /opt/harness/venv/bin/python {src}/serve.py
+env:
+  COMPACT_AT_TOKENS: "140000"
+  MAX_OUTPUT_TOKENS: "24000"
+  REASONING_EFFORT: "max"
+  ENABLE_PLAN_VERIFY: "1"
+  ENABLE_DOMAIN_GUIDANCE: "1"
+  MAX_FIX_ROUNDS: "2"
+  PLAN_TIME_SHARE: "0.08"
+  VERIFY_TIME_SHARE: "0.20"
+  FINISH_MARGIN_SEC: "180"
+  TOOL_RESULT_CHARS: "25000"
+  LOG_LEVEL: "info"

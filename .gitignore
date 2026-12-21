@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & local configs (NEVER commit keys)
+.env
+*.env
+!.env.example
+local.env
+kaggle.json
+*secret*
+*credentials*
+
+# Logs & temporary scratch outputs
+logs/*.log
+logs/*.jsonl
+*.tmp
+.plebench-*
+runs/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+._*
+__MACOSX/
+
+# Notebook checkpoints
+.ipynb_checkpoints/
