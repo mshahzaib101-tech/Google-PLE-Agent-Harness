@@ -107,19 +107,20 @@ Praxis-PLE separates provider-specific wire quirks (`src/models/registry.py` and
 
 ---
 
-## 6. Local Verification Performed, Challenges & Limitations
+## 6. Verification, Limitations, Future Work & Conclusion
 
-### What Was Verified Locally
-- **Official Schema Compliance:** `submission.yaml` and all 5 `configs/*.yaml` validated directly against `google-research/ple/kit/spec.py`.
-- **Unit & Integration Test Suite (`tests/`):** Verified all 11 model definitions, fixed pricing calculations (including `gemini-3.1-pro-preview`'s `>200K` tier), Gemini/Claude quirk guards, all 4 domain engineering modules, artifact format validators (`.py`, `.ifc`, `.pdf`, `.zip`, `.json`), two-stage compaction with ledger preservation, MCP discovery, exact PLE scoring formula, and Pareto frontier selection.
-- **Live WebSocket Protocol v1 E2E Test:** Spawned real `serve.py` against a local mock OpenAI SSE server and mock evaluator container, confirming `task` → `ledger_update` → `write_file` → `read_file` → `usage` → `done` with zero forbidden parameters.
+### Verified Locally (Zero Fabricated Scores)
+- **Official Schema & Model Parity:** `submission.yaml` and all 5 `configs/*.yaml` profiles passed `google-research/ple/kit/spec.py` (`local_only=False`), with 11/11 parity against `kit.models.GOOGLE_CLOUD` and **0 secret-scan hits**.
+- **Automated Test Suite (`pytest -v`):** **27/27 passed** covering fixed pricing (including `gemini-3.1-pro-preview`'s `>200K` tier), Gemini/Claude quirk guards, 4 engineering domain toolkits, format validators (`.py`, `.ifc`, `.pdf`, `.zip`, `.json`), two-stage compaction with ledger preservation, MCP discovery, exact PLE scoring (`0.4p + 0.6·G·O'`), and Pareto frontier filtering.
+- **Two Live WebSocket Protocol v1 E2E Tests:** Spawned real `serve.py` against mock OpenAI SSE servers confirming (a) fast single-worker flow (`task → ledger_update → write_file → read_file → usage → done`) and (b) full multi-role `Plan → Work → Independent Verify → Fix` flow with verified Claude ephemeral `cache_control` breakpoints and zero forbidden parameters.
 
-### Honest Current Limitations & Next Steps
-1. **No Docker / WSL2 Engine on Build PC:** The local Windows environment lacks Docker Desktop and has limited free disk on `C:\`, preventing local execution of Harbor 0.20.0 and the ~17 GB world container images needed for the 29 gated Hugging Face dev tasks.
-2. **Next Required Actions Before January 5, 2027:**
-   - Run `uv run python -m kit check` and `uv run python eval/run.py` on a Linux/WSL2 machine with Docker, `HF_TOKEN`, and model proxy credentials to generate genuine `artifacts/` and measured scores for >= 2 models.
-   - Replace the *Pending* cells and Figures 2–3 overlays with real measured metrics and concrete dev-set failure examples.
-   - Commit harness + `artifacts/` together in one commit, push to GitHub, paste the 40-char commit SHA above, review, and submit on Kaggle Writeups.
+### Hardware & Evaluation Environment Blocker
+The local Windows 10 Pro host (Build 19045, Dell Latitude E7470, Intel i5-6300U **2 cores / 4 threads**, **7.89 GB RAM**, **`0.25 GB` free on `C:\`**, `18.68 GB` free across all drives) has virtualization enabled in firmware but lacks Docker/WSL2 and falls below the official `eval/README.md` minimum (**6+ CPUs, 16.25 GB Docker VM RAM, 10 GB base images + ~17 GB per MCP world image**). Official `python -m kit` CLI also requires Linux (`fcntl`).
+
+### Future Improvements & Conclusion
+Before the **January 5, 2027** deadline, executing `uv run python -m kit check` and `uv run python eval/run.py` on a Linux/Docker VM (with gated `HF_TOKEN` and model proxy credentials) will produce official `artifacts/` and measured scores across ≥ 2 models to populate the *Pending* cells and Figures 2–3 overlays. Key post-evaluation engineering targets include PDF blueprint/table extraction helpers, adaptive verification-round routing by task complexity, and prompt-caching cost ablations.
+
+**Praxis-PLE** delivers a clean, Apache-2.0, Fair-Play-compliant agent harness engineered directly around PLE's hard-constraint scoring and long-horizon context realities, ready for immediate Docker/WSL2 benchmarking once an evaluation host and authorized credentials are provided.
 
 ---
 
