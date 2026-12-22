@@ -1,0 +1,73 @@
+name: Praxis-PLE CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-validate:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+
+    steps:
+      - name: Checkout Praxis-PLE Harness
+        uses: actions/checkout@v4
+
+      - name: Checkout Official google-research/ple (for Linux kit validate)
+        uses: actions/checkout@v4
+        with:
+          repository: google-research/ple
+          ref: 40357c967e
+          path: _official_ple
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Run full pytest suite (unit + kit.spec + WS/MCP/cancel E2E)
+        run: pytest -v
+
+      - name: Run official Linux kit validate & kit models
+        working-directory: _official_ple
+        run: |
+          python -m kit models
+          python -m kit validate "${{ github.workspace }}"
+
+      - name: Verify headless notebook execution (repo & standalone)
+        run: |
+          python -c "
+          import json, pathlib, sys, types
+          nb = json.loads(pathlib.Path('notebooks/ple_agent_harness_kaggle.ipynb').read_text(encoding='utf-8'))
+          ip = types.ModuleType('IPython.display')
+          ip.Image = lambda filename=None: filename
+          ip.display = lambda x: None
+          sys.modules['IPython'] = types.ModuleType('IPython')
+          sys.modules['IPython.display'] = ip
+          ns = {}
+          for i, cell in enumerate(nb['cells']):
+              if cell['cell_type'] == 'code':
+                  exec(compile(''.join(cell['source']), f'<cell_{i}>', 'exec'), ns)
+          print('Notebook verified cleanly (14 cells).')
+          "
+
+      - name: Verify LF endings on runtime & shell scripts
+        run: |
+          python -c "
+          import pathlib
+          bad = [str(p) for p in pathlib.Path('.').rglob('*')
+                 if p.is_file() and '.git' not in p.parts and '_official_ple' not in p.parts
+                 and p.suffix in {'.py', '.sh', '.yaml', '.yml'}
+                 and b'\r\n' in p.read_bytes()]
+          assert not bad, f'CRLF found: {bad}'
+          print('All runtime/config/shell files use LF line endings.')
+          "

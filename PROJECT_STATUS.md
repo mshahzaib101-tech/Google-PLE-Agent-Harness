@@ -14,13 +14,15 @@ Upstream reference synced: **`google-research/ple` commit `40357c967e` (2026-12-
   - **Host `artifacts/` clarification incorporated:** Per Kaggle Staff discussion, dev `artifacts/` may be generated using a local open-weight or alternative API model (documented in the Writeup), while setting `model_api` in `submission.yaml` to a `google-cloud/<id>` model for Stage 2.
 - **Standalone Kaggle Notebook Upgrade:** Rebuilt `notebooks/ple_agent_harness_kaggle.ipynb` (`14 cells`, `19,837 bytes`, LF line endings) so it executes cleanly with **zero errors** both inside the live repository **and** standalone on Kaggle (synchronized snapshot fallback, zero fabricated scores). Verified in both modes!
 - **Automated Tests & Non-Docker `kit/check.py` Parity:**
-  - `pytest -v`: **28/28 passed** in `12.09s` (0 warnings).
+  - `pytest -v`: **30/30 passed** in `25.79s` (0 warnings) — includes **4 live WebSocket Protocol v1 E2E tests**: single-worker flow, multi-role `Plan → Work → Verify → Fix` (Claude `cache_control`), official `kit/check.py`-mirrored Streamable-HTTP SSE MCP roundtrip (`apps__secret_word`), and graceful `cancel` → `done`.
+  - **Linux CI Workflow Added:** `.github/workflows/ci.yml` runs `pytest`, official `google-research/ple` (`40357c967e`) Linux `kit validate` + `kit models`, notebook execution, and LF check on every push to `main`.
+  - **Turnkey Official Eval Script Added:** `scripts/run_official_eval.sh` (LF endings) automates `kit validate`, `kit check --cancel-test`, `eval/run.py`, and `kit artifacts` on any Docker/Linux host.
   - `scripts/check_submission.py` (`kit.spec`): **Passed** (`name=praxis-ple-harness`, `model_api=google-cloud/gemini-4-hydrogen`, `local_only=False`).
   - Line endings: **0 CRLF files**.
   - Symlinks: **0**.
   - `submission.yaml` size: **556 / 16,384 bytes**.
   - Secret / credential / email / password scan: **0 hits**.
-- **Writeup:** `reports/kaggle_writeup.md` — **1,741 / 2,000 words**.
+- **Writeup:** `reports/kaggle_writeup.md` synced to **30/30 tests & 4 E2E tests** (under 2,000-word Stage-1 cap).
 
 ## Remaining Blockers (Honest Disclosure)
 1. **Visible Browser / Kaggle Notebook Import & Writeup Form:**
