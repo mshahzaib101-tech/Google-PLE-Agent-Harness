@@ -6,7 +6,7 @@ Implements:
 - Dynamic MCP discovery (direct schemas or ranked search proxy)
 - In-memory Engineering State Ledger surviving context compaction
 - Hard-gate verification aligned with PLE's `s = 0.4*p + 0.6*G*O'` scoring model
-- Full live token/USD cost accounting across all 11 Google-sponsored models
+- Full live token/USD cost accounting across all 12 Google-sponsored models
 """
 
 from __future__ import annotations

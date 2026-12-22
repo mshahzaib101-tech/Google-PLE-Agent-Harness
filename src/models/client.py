@@ -1,6 +1,6 @@
 """Multi-provider streaming LLM client for PLE-compatible endpoints.
 
-Supports all 11 Google-sponsored models via `MODEL_BASE_URL` / `MODEL_API_KEY`
+Supports all 12 Google-sponsored models via `MODEL_BASE_URL` / `MODEL_API_KEY`
 and handles provider-specific wire quirks documented in google-research/ple
 `docs/models.md` without exposing secrets.
 """

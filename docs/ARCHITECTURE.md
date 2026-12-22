@@ -5,7 +5,7 @@
 Per the official `google-research/ple` specification:
 
 - **Build Container (`debian:bookworm`):** Clones the submitted Git commit once, runs `install` with internet access into `/opt/harness/venv` (Python 3.12 via `uv`), strips `.git` and `artifacts/`, and packs `/opt/harness` (`<= 2 GiB` packed).
-- **Serve Container (one per task):** Runs `serve.py` as `uid 1000` with read-only root filesystem, 2 CPUs, 4 GB RAM, 512 PIDs, 1 GB `/tmp`, 1 GB `$HOME`, and egress strictly through the competition proxy to the declared `google-cloud/<id>` model endpoint.
+- **Serve Container (one per task):** Runs `serve.py` as `uid 1000` with read-only root filesystem, 2 CPUs, 4 GB RAM, 512 PIDs, 1 GB `/tmp`, 1 GB `$HOME`, and egress strictly through the competition proxy to the declared `google-cloud/<id>` model endpoint (12 official Google-sponsored models synced to `google-research/ple` commit `40357c967e`, including `gemini-helium` and `xhigh` reasoning effort for Neon/Hydrogen/Helium).
 - **Task Container (one per task):** Isolated with **no internet access**, containing the project's CAD/PDF/XLSX/IFC files and optional local Streamable-HTTP MCP servers. Communication occurs strictly via WebSocket Protocol v1 (`exec`, `read_file`, `write_file`, `http`).
 
 ## 2. Three-Role Execution Pipeline
