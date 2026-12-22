@@ -30,7 +30,7 @@ Praxis-PLE implements the official `google-research/ple` WebSocket serve protoco
 - **Engineering State Ledger (`src/tools/ledger.py`):** Virtual harness-local tools (`ledger_update`, `ledger_read`) store deliverables, hard/soft constraints, verified values with units, and assumptions in memory without polluting task deliverable directories.
 - **Two-Stage Context Compaction (`src/agent/compaction.py`):** Stage 1 trims old already-read tool outputs (preserving the 12 most recent and any unread outputs); Stage 2 summarizes older turns while preserving Claude signed thinking blocks **and** re-injecting the live ledger verbatim.
 - **Dynamic MCP Discovery (`src/tools/mcp_registry.py`):** Exposes small MCP catalogs directly (`<= 128` tools, `<= 40 KB` schema JSON); larger catalogs switch automatically to ranked `mcp_find` + `mcp_call` search tools to prevent prompt bloat.
-- **Resilient 11-Model Client (`src/models/client.py`):** Streams SSE responses with deadline-aware retries (`5s–120s`), preserves Gemini thought signatures and Claude ephemeral `cache_control` breakpoints, supports automatic Responses API fallback, and guards against known provider HTTP 400 pitfalls (e.g., never sending `thinkingBudget` or `max` effort to Gemini 4, never sending `temperature`/`top_p` or forced tool choices to Claude Opus 5.5).
+- **Resilient 12-Model Client (`src/models/client.py`):** Synced with `google-research/ple` (`40357c967e`, 2026-12-22), including `gemini-helium`. Streams SSE responses with deadline-aware retries (`5s–120s`), preserves Gemini thought signatures and Claude ephemeral `cache_control` breakpoints, supports automatic Responses API fallback, and guards against provider HTTP 400 pitfalls (`xhigh` for Neon/Hydrogen/Helium, `high` cap for Argon/Carbon, never sending `thinkingBudget`, never sending `temperature`/`top_p` or forced tool choices to Claude Opus 5.5).
 
 ---
 
@@ -99,7 +99,8 @@ Praxis-PLE separates provider-specific wire quirks (`src/models/registry.py` and
 
 | Model (`google-cloud/<id>`) | Input / Output / Cached ($/1M) | Context Window | Key Harness Adaptation | Measured 29-Dev Score |
 |---|---|---|---|---|
-| `gemini-4-hydrogen` *(target)* | $1.50 / $7.50 / $0.075 | 1,048,576 | `high` effort (no `thinkingBudget`), sig preservation | *Pending `eval/run.py`* |
+| `gemini-4-hydrogen` *(target)* | $1.50 / $7.50 / $0.075 | 1,048,576 | `xhigh` effort (no `thinkingBudget`), sig preservation | *Pending `eval/run.py`* |
+| `gemini-helium` *(added Dec 22)* | $1.50 / $7.50 / $0.075* | 1,048,576 | `xhigh` effort (no `thinkingBudget`), implicit cache | *Pending `eval/run.py`* |
 | `gemini-4-argon` | $4.00 / $20.00 / $0.20 | 1,048,576 | `high` effort (no `max`/`thinkingBudget`), sig preservation | *Pending `eval/run.py`* |
 | `claude-opus-5-5` | $4.00 / $20.00 / $0.20 | 200,000 | Explicit `cache_control`, signed thinking kept, no `temperature` | *Pending `eval/run.py`* |
 | `glm-5.2` | $1.40 / $4.40 / $0.14 | 200,000 | `max` effort, compact at 140K | *Pending `eval/run.py`* |
@@ -110,7 +111,7 @@ Praxis-PLE separates provider-specific wire quirks (`src/models/registry.py` and
 ## 6. Verification, Limitations, Future Work & Conclusion
 
 ### Verified Locally (Zero Fabricated Scores)
-- **Official Schema & Model Parity:** `submission.yaml` and all 5 `configs/*.yaml` profiles passed `google-research/ple/kit/spec.py` (`local_only=False`), with 11/11 parity against `kit.models.GOOGLE_CLOUD` and **0 secret-scan hits**.
+- **Official Schema & Model Parity:** `submission.yaml` and all 6 `configs/*.yaml` profiles passed `google-research/ple/kit/spec.py` (`local_only=False`), with 12/12 parity against `kit.models.GOOGLE_CLOUD` (`40357c967e`) and **0 secret-scan hits**.
 - **Automated Test Suite (`pytest -v`):** **27/27 passed** covering fixed pricing (including `gemini-3.1-pro-preview`'s `>200K` tier), Gemini/Claude quirk guards, 4 engineering domain toolkits, format validators (`.py`, `.ifc`, `.pdf`, `.zip`, `.json`), two-stage compaction with ledger preservation, MCP discovery, exact PLE scoring (`0.4p + 0.6·G·O'`), and Pareto frontier filtering.
 - **Two Live WebSocket Protocol v1 E2E Tests:** Spawned real `serve.py` against mock OpenAI SSE servers confirming (a) fast single-worker flow (`task → ledger_update → write_file → read_file → usage → done`) and (b) full multi-role `Plan → Work → Independent Verify → Fix` flow with verified Claude ephemeral `cache_control` breakpoints and zero forbidden parameters.
 
@@ -121,6 +122,8 @@ The local Windows 10 Pro host (Build 19045, Dell Latitude E7470, Intel i5-6300U 
 Before the **January 5, 2027** deadline, executing `uv run python -m kit check` and `uv run python eval/run.py` on a Linux/Docker VM (with gated `HF_TOKEN` and model proxy credentials) will produce official `artifacts/` and measured scores across ≥ 2 models to populate the *Pending* cells and Figures 2–3 overlays. Key post-evaluation engineering targets include PDF blueprint/table extraction helpers, adaptive verification-round routing by task complexity, and prompt-caching cost ablations.
 
 **Praxis-PLE** delivers a clean, Apache-2.0, Fair-Play-compliant agent harness engineered directly around PLE's hard-constraint scoring and long-horizon context realities, ready for immediate Docker/WSL2 benchmarking once an evaluation host and authorized credentials are provided.
+
+*\*`gemini-helium` rate reflects published Google API pricing ($1.50/$7.50/$0.075 implicit cache); confirm fixed competition rate on the pinned Kaggle Discussion thread.*
 
 ---
 

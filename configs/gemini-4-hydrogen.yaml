@@ -7,7 +7,7 @@ serve: /opt/harness/venv/bin/python {src}/serve.py
 env:
   COMPACT_AT_TOKENS: "180000"
   MAX_OUTPUT_TOKENS: "32000"
-  REASONING_EFFORT: "high"
+  REASONING_EFFORT: "xhigh"
   ENABLE_PLAN_VERIFY: "1"
   ENABLE_DOMAIN_GUIDANCE: "1"
   MAX_FIX_ROUNDS: "2"

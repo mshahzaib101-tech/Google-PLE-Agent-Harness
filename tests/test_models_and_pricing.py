@@ -1,4 +1,4 @@
-"""Tests for the 11-model registry, fixed pricing tiers, and client quirk guards."""
+"""Tests for the 12-model registry, fixed pricing tiers, and client quirk guards."""
 
 from __future__ import annotations
 
@@ -19,13 +19,14 @@ from src.models.registry import (
 )
 
 
-def test_all_eleven_official_models_registered() -> None:
-    assert len(GOOGLE_CLOUD_MODELS) == 11
+def test_all_twelve_official_models_registered() -> None:
+    assert len(GOOGLE_CLOUD_MODELS) == 12
     expected = {
         "gemini-4-argon",
         "gemini-4-carbon",
         "gemini-4-neon",
         "gemini-4-hydrogen",
+        "gemini-helium",
         "gemini-3.8-flash",
         "gemini-3.1-pro-preview",
         "claude-opus-5-5",
@@ -37,10 +38,18 @@ def test_all_eleven_official_models_registered() -> None:
     assert set(GOOGLE_CLOUD_MODELS.keys()) == expected
 
 
-def test_gemini_effort_guard_never_sends_max() -> None:
-    # Per official docs/models.md: Gemini 4 Argon reasons less at 'MAX' than 'high'
+def test_gemini_effort_guard_matches_official_commit_40357c967e() -> None:
+    # Per official docs/models.md (commit 40357c967e, 2026-12-22):
+    # - Argon/Carbon map max/xhigh -> high (Argon reasons less at MAX than HIGH)
+    # - Neon/Hydrogen/Helium accept xhigh and map max -> xhigh
     assert recommended_effort("gemini-4-argon", "max") == "high"
-    assert recommended_effort("gemini-4-hydrogen", "max") == "high"
+    assert recommended_effort("gemini-4-argon", "xhigh") == "high"
+    assert recommended_effort("gemini-4-carbon", "xhigh") == "high"
+    assert recommended_effort("gemini-4-hydrogen", "max") == "xhigh"
+    assert recommended_effort("gemini-4-hydrogen") == "xhigh"
+    assert recommended_effort("gemini-4-neon") == "xhigh"
+    assert recommended_effort("gemini-helium", "max") == "xhigh"
+    assert recommended_effort("gemini-helium") == "xhigh"
     assert recommended_effort("gemini-4-argon") == "high"
     assert recommended_effort("claude-opus-5-5") == "max"
     assert recommended_effort("glm-5.2") == "max"

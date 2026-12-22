@@ -48,7 +48,7 @@ def main() -> None:
             "print('Project root:', ROOT)\n"
             "print('Key files present:', {f: (ROOT / f).exists() for f in ['submission.yaml', 'serve.py', 'taskbridge.py', 'requirements.txt']})"
         ),
-        md("## 2. Official 11 Google-Sponsored Models & Fixed Pareto Pricing\n\nCompares the verified fixed competition token rates and illustrative per-task workload costs (2.0M prompt tokens with 60% cached, 150K output tokens)."),
+        md("## 2. Official 12 Google-Sponsored Models & Fixed Pareto Pricing\n\nCompares the verified 12 Google-sponsored models (synced with `google-research/ple` commit `40357c967e`, including `gemini-helium` added 2026-12-22) and illustrative per-task workload costs (2.0M prompt tokens with 60% cached, 150K output tokens)."),
         code(
             "from src.models.registry import GOOGLE_CLOUD_MODELS, estimate_cost_usd\n\n"
             "rows = []\n"
@@ -59,7 +59,8 @@ def main() -> None:
             "print('-' * 76)\n"
             "for mid, fam, ip, op, cp, ctx, est in rows:\n"
             "    cs = f'{cp:.3f}' if cp is not None else 'N/A'\n"
-            "    print(f'{mid:<25} {ip:7.2f} {op:8.2f} {cs:>10} {ctx:10,d} {est:9.2f}')"
+            "    print(f'{mid:<25} {ip:7.2f} {op:8.2f} {cs:>10} {ctx:10,d} {est:9.2f}')\n"
+            "print('\\nNote: Gemini Helium ($1.50/$7.50/$0.075) reflects published API pricing; confirm pinned Kaggle rate thread.')"
         ),
         md("## 3. Official PLE Scoring Formula & Hard-Gate Impact\n\nDemonstrates why breaking **even one** hard constraint (`G = 0`) caps a task item score at `0.40`, motivating Praxis-PLE's independent PE Verifier role."),
         code(

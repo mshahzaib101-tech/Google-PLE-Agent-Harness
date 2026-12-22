@@ -3,7 +3,7 @@
 
 IMPORTANT:
 - Figure 1: Original Praxis-PLE system architecture diagram.
-- Figure 2: Official 11-model fixed competition pricing landscape (per 1M tokens)
+- Figure 2: Official 12-model fixed competition pricing landscape (per 1M tokens)
   plus projected 29-dev-task budget scenarios — explicitly labeled as pricing analysis,
   NOT fabricated benchmark scores!
 - Figure 3: Official 85-task PLE benchmark composition (29 public dev + 56 hidden test)
@@ -111,7 +111,7 @@ def make_cover_banner() -> None:
     badges = [
         ("Plan -> Work -> Verify", ACCENT_BLUE),
         ("G=1 Hard-Gate Ledger", ACCENT_TEAL),
-        ("11-Model Pareto Ready", ACCENT_AMBER),
+        ("12-Model Pareto Ready", ACCENT_AMBER),
         ("Protocol v1 + MCP", ACCENT_VIOLET),
     ]
     bx = 0.05
@@ -176,7 +176,7 @@ def make_architecture_diagram() -> None:
 
     # Right column: External boundaries (ordered to match non-crossing connections)
     _draw_box(ax, 0.745, 0.59, 0.225, 0.20, "Task Container", "No internet access\nProject CAD/PDF/XLSX\nLocal MCP app servers\n(exec/read/write/http)", fc="#0F2A2A", ec=ACCENT_TEAL, lw=1.8)
-    _draw_box(ax, 0.745, 0.17, 0.225, 0.20, "Egress Proxy -> Model API", "11 Google-sponsored models\nMODEL_BASE_URL / API_KEY\nFixed Pareto token pricing\n(no web search / hosted tools)", fc="#1E1B4B", ec=ACCENT_VIOLET, lw=1.8)
+    _draw_box(ax, 0.745, 0.17, 0.225, 0.20, "Egress Proxy -> Model API", "12 Google-sponsored models\nMODEL_BASE_URL / API_KEY\nFixed Pareto token pricing\n(no web search / hosted tools)", fc="#1E1B4B", ec=ACCENT_VIOLET, lw=1.8)
 
     # Non-crossing external arrows:
     # 1) HTTPS SSE straight across from ResilientModelClient -> Egress Proxy
@@ -197,7 +197,7 @@ def make_architecture_diagram() -> None:
         0.5,
         0.065,
         "Fair-Play Compliant: Zero hard-coded task IDs | Zero grader/artifact reads | All calculations executed in Python inside the task container\n"
-        "Default target model: google-cloud/gemini-4-hydrogen ($1.50 in / $7.50 out / $0.075 cached per 1M tokens) | Switchable across all 11 models via configs/",
+        "Default target model: google-cloud/gemini-4-hydrogen ($1.50 in / $7.50 out / $0.075 cached per 1M, xhigh) | Switchable across all 12 models via configs/",
         color=MUTED,
         ha="center",
         va="center",
@@ -244,7 +244,7 @@ def make_model_pricing_chart() -> None:
     ax1.set_yticks(y)
     ax1.set_yticklabels(labels, color=TEXT, fontsize=8.8)
     ax1.set_xlabel("USD per 1M Tokens (Fixed Competition Rates)", color=MUTED, fontsize=9.5)
-    ax1.set_title("Token Pricing: All 11 Google-Sponsored Models", color=TEXT, fontsize=11.5, fontweight="bold", pad=10)
+    ax1.set_title("Token Pricing: All 12 Google-Sponsored Models", color=TEXT, fontsize=11.5, fontweight="bold", pad=10)
     ax1.legend(loc="lower right", facecolor=BG, edgecolor="#475569", labelcolor=TEXT, fontsize=8.5)
     ax1.grid(axis="x", color="#334155", alpha=0.6, linestyle="--")
 
@@ -259,7 +259,7 @@ def make_model_pricing_chart() -> None:
     ax2.set_title("Normalized Workload Cost (Not Measured Scores)", color=TEXT, fontsize=11.5, fontweight="bold", pad=10)
     ax2.grid(axis="x", color="#334155", alpha=0.6, linestyle="--")
     for bar, val, m in zip(bars, unit_costs, models):
-        suffix = "  <- default target" if m.model_id == "gemini-4-hydrogen" else ""
+        suffix = "  <- default target" if m.model_id == "gemini-4-hydrogen" else ("  *new Dec 22" if m.model_id == "gemini-helium" else "")
         ax2.text(val + 0.12, bar.get_y() + bar.get_height() / 2, f"${val:.2f}{suffix}", color=TEXT, va="center", fontsize=8.0, fontweight="bold" if suffix else "normal")
     ax2.set_xlim(0, max(unit_costs) * 1.38)
 
@@ -273,7 +273,7 @@ def make_model_pricing_chart() -> None:
     fig.text(
         0.5,
         0.015,
-        "Source: Official Kaggle Competition 'Model Pricing Clarification' (fixed Pareto rates). No fabricated accuracy scores shown.",
+        "Source: Official Kaggle 'Model Pricing Clarification' + google-research/ple commit 40357c967e (Helium rate per published API tier; confirm pinned Kaggle thread).",
         color=MUTED,
         ha="center",
         fontsize=8.2,

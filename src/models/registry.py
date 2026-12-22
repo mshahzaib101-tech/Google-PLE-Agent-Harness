@@ -1,7 +1,11 @@
-"""Registry of the 11 Google-sponsored PLE models and fixed competition pricing.
+"""Registry of the 12 Google-sponsored PLE models and fixed competition pricing.
 
+Synced against official google-research/ple commit 40357c967e (2026-12-22):
+12 Google-sponsored models including `google-cloud/gemini-helium` and `xhigh`
+reasoning effort support for Neon, Hydrogen, and Helium.
 Pricing rates (USD per 1M tokens) reflect the official Kaggle competition
-"Model Pricing Clarification" table verified on 2026-12-21.
+"Model Pricing Clarification" table (with Gemini Helium reflecting published
+Google API pricing until confirmed on the pinned Kaggle thread).
 """
 
 from __future__ import annotations
@@ -26,6 +30,7 @@ class ModelSpec:
     default_reasoning_effort: str
     requires_explicit_cache_marks: bool = False
     supports_reasoning_effort: bool = True
+    supports_xhigh: bool = False
     use_responses_api: bool = False
     high_tier_threshold: Optional[int] = None
     high_tier_input_per_1m: Optional[float] = None
@@ -39,8 +44,8 @@ class ModelSpec:
         return f"google-cloud/{self.model_id}"
 
 
-# Verified official 11 Google-sponsored models (google-research/ple kit/models.py
-# + Kaggle Overview & Staff "Model Pricing Clarification" post).
+# Verified official 12 Google-sponsored models (google-research/ple kit/models.py
+# commit 40357c967e + Kaggle Overview & Staff "Model Pricing Clarification" post).
 GOOGLE_CLOUD_MODELS: dict[str, ModelSpec] = {
     "gemini-4-argon": ModelSpec(
         model_id="gemini-4-argon",
@@ -78,8 +83,9 @@ GOOGLE_CLOUD_MODELS: dict[str, ModelSpec] = {
         context_window=1_048_576,
         default_compact_tokens=200_000,
         default_max_output=32_000,
-        default_reasoning_effort="high",
-        notes="Added post-launch; mid-high Gemini 4 tier.",
+        default_reasoning_effort="xhigh",
+        supports_xhigh=True,
+        notes="Added post-launch; supports low/medium/high/xhigh (never thinkingBudget).",
     ),
     "gemini-4-hydrogen": ModelSpec(
         model_id="gemini-4-hydrogen",
@@ -91,8 +97,23 @@ GOOGLE_CLOUD_MODELS: dict[str, ModelSpec] = {
         context_window=1_048_576,
         default_compact_tokens=180_000,
         default_max_output=32_000,
-        default_reasoning_effort="high",
-        notes="Added post-launch; strong Pareto balance (2.67x cheaper than Argon/Carbon).",
+        default_reasoning_effort="xhigh",
+        supports_xhigh=True,
+        notes="Default target; strong Pareto balance, supports low/medium/high/xhigh (never thinkingBudget).",
+    ),
+    "gemini-helium": ModelSpec(
+        model_id="gemini-helium",
+        display_name="Gemini Helium",
+        family="gemini",
+        input_per_1m=1.50,
+        output_per_1m=7.50,
+        cached_input_per_1m=0.075,
+        context_window=1_048_576,
+        default_compact_tokens=180_000,
+        default_max_output=32_000,
+        default_reasoning_effort="xhigh",
+        supports_xhigh=True,
+        notes="Added 2026-12-22; accepts minimal/low/medium/high/xhigh (never thinkingBudget). Confirm fixed Kaggle rate on pinned thread.",
     ),
     "gemini-3.8-flash": ModelSpec(
         model_id="gemini-3.8-flash",
@@ -234,13 +255,20 @@ def get_model_spec(model_name: str) -> ModelSpec:
 
 
 def recommended_effort(model_name: str, override: Optional[str] = None) -> Optional[str]:
-    """Selects safe maximum reasoning effort per official docs/models.md rules."""
+    """Selects safe maximum reasoning effort per official docs/models.md (commit 40357c967e).
+
+    - Gemini 4 Neon, Gemini 4 Hydrogen, and Gemini Helium accept `xhigh` (map `max` -> `xhigh`).
+    - Gemini 4 Argon, Carbon, and older Gemini models cap at `high` (map `max`/`xhigh` -> `high`,
+      since Argon reasons less at `MAX` than `HIGH`).
+    """
     spec = get_model_spec(model_name)
     if override:
         ov = override.strip().lower()
-        # Guard: Gemini 4 returns worse reasoning at 'max' than 'high' per docs/models.md
-        if spec.family == "gemini" and ov == "max":
-            return "high"
+        if spec.family == "gemini":
+            if spec.supports_xhigh and ov == "max":
+                return "xhigh"
+            if not spec.supports_xhigh and ov in ("max", "xhigh"):
+                return "high"
         return ov
     if not spec.supports_reasoning_effort:
         return None

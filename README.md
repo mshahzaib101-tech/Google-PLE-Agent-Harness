@@ -26,9 +26,10 @@
    - **Mechanical / MEP / Fire:** Hydronic GPM & pipe velocity, 25-year NPV/LCC cash-flow helpers, LES `D*/dx` mesh ratio, clash-free IFC4 checks.
    - **100% Fair-Play Compliant:** Detects disciplines purely from generic prompt vocabulary—no task-ID branching, no hard-coded answers, no reading of graders or `artifacts/`.
 
-3. **All 11 Google-Sponsored Models & Fixed Pareto Pricing (`src/models/`):**
+3. **All 12 Google-Sponsored Models & Fixed Pareto Pricing (`src/models/`):**
+   - Synced with `google-research/ple` commit `40357c967e` (2026-12-22), including **`google-cloud/gemini-helium`**.
    - Ready to switch via `configs/*.yaml` with zero code changes.
-   - Provider-quirk safe guards verified against `google-research/ple/docs/models.md`: Gemini `high` effort (never `max` or `thinkingBudget`), Claude explicit ephemeral `cache_control` breakpoints and signed thinking-block preservation, Responses API fallback for GPT-6 local runs, automatic `max_completion_tokens` → `max_tokens` adaptation.
+   - Provider-quirk safe guards verified against `google-research/ple/docs/models.md`: Gemini `xhigh` effort for Neon/Hydrogen/Helium (`max` → `xhigh`) and `high` for Argon/Carbon (`max`/`xhigh` → `high`, never `thinkingBudget`), Claude explicit ephemeral `cache_control` breakpoints and signed thinking-block preservation, Responses API fallback for GPT-6 local runs, automatic `max_completion_tokens` → `max_tokens` adaptation.
    - Live token and fixed-rate USD cost tracking per phase and per task.
 
 4. **Dynamic MCP Server Discovery (`src/tools/mcp_registry.py`):**
@@ -53,7 +54,7 @@ Google-PLE-Agent-Harness/
 ├── configs/                       # Drop-in profiles for Google-sponsored models
 ├── src/
 │   ├── agent/                     # Orchestrator, prompts, two-stage compaction
-│   ├── models/                    # 11-model fixed-pricing registry & resilient SSE client
+│   ├── models/                    # 12-model fixed-pricing registry & resilient SSE client
 │   ├── tools/                     # Container tools, MCP registry, ledger, 4 domain toolkits
 │   ├── verification/              # Artifact format validator, unit checker, G-gate evaluator
 │   └── evaluation/                # Exact PLE scoring formula, Pareto frontier, JSONL logger
@@ -102,11 +103,12 @@ uv run python -m kit artifacts /path/to/Google-PLE-Agent-Harness
 
 Copy any profile from `configs/` over `submission.yaml`:
 
-- `configs/gemini-4-hydrogen.yaml` (default — $1.50 / $7.50 / $0.075 cached per 1M)
-- `configs/gemini-4-argon.yaml` ($4.00 / $20.00 / $0.20 cached per 1M)
-- `configs/claude-opus-5-5.yaml` ($4.00 / $20.00 / $0.20 cached per 1M)
-- `configs/glm-5.2.yaml` ($1.40 / $4.40 / $0.14 cached per 1M)
-- `configs/gpt-oss-120b.yaml` ($0.09 / $0.36 per 1M — lowest cost tier)
+- `configs/gemini-4-hydrogen.yaml` (default — $1.50 / $7.50 / $0.075 cached per 1M, `xhigh`)
+- `configs/gemini-helium.yaml` ($1.50 / $7.50 / $0.075 cached per 1M API tier, `xhigh` — added 2026-12-22)
+- `configs/gemini-4-argon.yaml` ($4.00 / $20.00 / $0.20 cached per 1M, `high`)
+- `configs/claude-opus-5-5.yaml` ($4.00 / $20.00 / $0.20 cached per 1M, `max`)
+- `configs/glm-5.2.yaml` ($1.40 / $4.40 / $0.14 cached per 1M, `max`)
+- `configs/gpt-oss-120b.yaml` ($0.09 / $0.36 per 1M — lowest cost tier, `high`)
 
 ## License & Citation
 
