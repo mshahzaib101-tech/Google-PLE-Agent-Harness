@@ -22,16 +22,28 @@ Upstream reference synced: **`google-research/ple` commit `40357c967e` (2026-12-
   - Symlinks: **0**.
   - `submission.yaml` size: **556 / 16,384 bytes**.
   - Secret / credential / email / password scan: **0 hits**.
-- **Writeup:** `reports/kaggle_writeup.md` synced to **30/30 tests & 4 E2E tests** (under 2,000-word Stage-1 cap).
+- **Writeup:** `reports/kaggle_writeup.md` synced to **30/30 tests & 4 E2E tests** (**1,780 / 2,000 words**).
+
+## Live Kaggle Progress Captured (Verified from Browser Session)
+- **Kaggle Account:** Signed in as `Shahzaib` (`mshahzaibali`); competition already joined; deadline **Jan 6, 2027 at 4:59 AM GMT+5**.
+- **Saved Kaggle Writeup Draft (`4/6 Complete`, NOT submitted):**
+  - URL: `https://www.kaggle.com/competitions/physical-engineerings-last-exam/writeups/new-writeup-1797871176371`
+  - Completed fields: **Title** (`80`-char limit clipped final `s` of `Harness` — shorten cleanly on next pass, e.g., `Praxis-PLE: Hard-Gate-Verified Engineering Agent Harness`), **Subtitle**, **Card & Thumbnail Image** (`cover_banner.png`), **Submission Track** (`Main Track`).
+  - Remaining **2/6** checklist items: **Project Description** (body + Figures 1–3) and **Project Links** (GitHub URL + 40-char commit SHA).
+- **Kaggle Notebooks Observed:**
+  - Existing **Private** Competition Notebook (saved, `Version 1 of 1`, `8.7s run - successful`): `https://www.kaggle.com/code/mshahzaibali/praxis-ple-autonomous-agent-harness-for-physical`
+  - Old draft `notebook15ff94d72b` returned `404 Not found`.
+  - Empty drafts observed: `notebook7f9e805a5f` and `notebook952f14e7e9` (avoid creating duplicates; update `praxis-ple-autonomous-agent-harness-for-physical` instead).
 
 ## Remaining Blockers (Honest Disclosure)
-1. **Visible Browser / Kaggle Notebook Import & Writeup Form:**
-   - Chrome processes are running on Windows, but Chrome remote debugging is **not** enabled (`DevToolsActivePort` missing). Per security rules, I do not kill/restart Chrome or alter browser flags behind your back.
-   - Once remote debugging is enabled at `chrome://inspect/#remote-debugging`, the updated `ple_agent_harness_kaggle.ipynb` (already staged in browser uploads) can be imported into `https://www.kaggle.com/code/mshahzaibali/notebook15ff94d72b/edit`, renamed to `Praxis-PLE: Autonomous Agent Harness for Physical Engineering`, and Quick Saved as **Private**.
-2. **GitHub Repository Publication:**
-   - Local `main` branch is clean and ready (`remote -v` empty), `gh` CLI is not installed, and browser origin access to GitHub is unavailable without active session/remote debugging.
-3. **Full Official `uv run python -m kit check` & 29-Task `eval/run.py`:**
-   - Local Windows 10 Pro host (Dell Latitude E7470, i5-6300U **2C/4T**, **7.89 GB RAM**, **`0.40 GB` free `C:\`**, `7.57 GB` `D:\`, `10.87 GB` `E:\`) lacks Docker/WSL2/`uv`/Harbor `0.20.0`, `HF_TOKEN`, and model proxy credentials, and is below the official `eval/README.md` minimum (**6+ CPUs, 16.25 GB Docker VM RAM, ~10 GB base + ~17 GB per MCP world image**, Linux `fcntl`).
+1. **Browser Subagent Quota (`429 RESOURCE_EXHAUSTED`):**
+   - The `browser` subagent running on `Model: "flash"` hit `Individual quota reached. Resets in 166h57m57s` while finishing the Kaggle notebook import. Per policy, model switching requires explicit user confirmation (or wait for reset).
+2. **Critically Low `C:` Free Space:**
+   - Free space checked at **`0.07 GB` on `C:\`** (`7.57 GB` on `D:\`, `10.87 GB` on `E:\`). Free space on `C:\` before further uploads or Windows operations.
+3. **GitHub Repository Publication:**
+   - Local `main` branch is clean and ready (`remote -v` empty); `gh` CLI is not installed and no GitHub plugin account is connected.
+4. **Full Official `uv run python -m kit check` & 29-Task `eval/run.py`:**
+   - Local Windows 10 Pro host (Dell Latitude E7470, i5-6300U **2C/4T**, **7.89 GB RAM**) lacks Docker/WSL2/`uv`/Harbor `0.20.0`, `HF_TOKEN`, and model proxy credentials, and is below the official `eval/README.md` minimum (**6+ CPUs, 16.25 GB Docker VM RAM, ~10 GB base + ~17 GB per MCP world image**, Linux `fcntl`). Use `scripts/run_official_eval.sh` on a Linux/Docker VM.
    - **Zero benchmark scores or `artifacts/` have been fabricated.**
-4. **Final Submission & Eligibility Approval:**
+5. **Final Submission & Eligibility Approval:**
    - Final Kaggle Writeup submission, repository push, age/eligibility declarations, and attaching the final 40-char commit SHA (with official `artifacts/`) require human review and explicit approval before **January 5, 2027 (11:59 PM UTC)**.
