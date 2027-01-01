@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: google-research/ple
-          ref: 40357c967e
+          ref: 40357c967e22240509792623c54ffd4a61e044d3
           path: _official_ple
 
       - name: Set up Python ${{ matrix.python-version }}
