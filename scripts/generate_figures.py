@@ -13,9 +13,10 @@ IMPORTANT:
 
 from __future__ import annotations
 
+import os
 import pathlib
 import sys
-from collections import Counter
+from typing import Optional
 
 import matplotlib
 
@@ -31,7 +32,28 @@ sys.path.insert(0, str(ROOT))
 from src.models.registry import GOOGLE_CLOUD_MODELS
 
 OUT_DIR = ROOT / "reports" / "figures"
-OFFICIAL_DEV_SET = pathlib.Path(r"D:\Kaggle-Competitions\official-ple-repo\ple-main\eval\dev_set.yaml")
+
+
+def _find_official_dev_set() -> Optional[pathlib.Path]:
+    """Resolves official `eval/dev_set.yaml` portably without hardcoded drive paths."""
+    candidates: list[pathlib.Path] = []
+    env_path = os.environ.get("PLE_REPO_PATH")
+    if env_path:
+        candidates.append(pathlib.Path(env_path) / "eval" / "dev_set.yaml")
+    candidates.extend(
+        [
+            ROOT / "_official_ple" / "eval" / "dev_set.yaml",
+            ROOT.parent / "official-ple-repo" / "ple-main" / "eval" / "dev_set.yaml",
+            ROOT.parent / "ple" / "eval" / "dev_set.yaml",
+        ]
+    )
+    for cand in candidates:
+        if cand.is_file():
+            return cand
+    return None
+
+
+OFFICIAL_DEV_SET = _find_official_dev_set()
 
 # Consistent visual palette
 BG = "#0F172A"
@@ -284,7 +306,7 @@ def make_model_pricing_chart() -> None:
 
 
 def make_benchmark_breakdown_chart() -> None:
-    if OFFICIAL_DEV_SET.exists():
+    if OFFICIAL_DEV_SET is not None and OFFICIAL_DEV_SET.exists():
         dev = yaml.safe_load(OFFICIAL_DEV_SET.read_text(encoding="utf-8"))
         tasks = dev["tasks"]
     else:

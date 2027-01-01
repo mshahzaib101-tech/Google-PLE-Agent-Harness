@@ -1,119 +1,147 @@
-# Praxis-PLE Agent Harness
+# Praxis-PLE: Hard-Gate-Verified Engineering Agent Harness
 
 > **Google – Agent Harness on Physical-Engineering's Last Exam (PLE)**  
 > An original, domain-aware, hard-gate-verified autonomous engineering agent harness implementing the official `google-research/ple` WebSocket serve protocol v1.
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-2EA44F.svg)](LICENSE)
 [![Protocol: PLE v1](https://img.shields.io/badge/Protocol-PLE_Serve_v1-009FDB.svg)](https://github.com/google-research/ple)
-[![Default Model](https://img.shields.io/badge/Default_Model-gemini--4--hydrogen-FBBF24.svg)](submission.yaml)
+[![Default Model](https://img.shields.io/badge/Default_Model-gemini--4--hydrogen_(xhigh)-FBBF24.svg)](submission.yaml)
+[![Tests: 30 Passed](https://img.shields.io/badge/Local_Tests-30%2F30_Passed-4ADE80.svg)](tests/)
 
 > **Engineering Safety Notice:** AI-generated engineering calculations, drawings, memos, and CAD/IFC outputs are **not certified** for real-world construction, permitting, or operation without review and stamping by a licensed Professional Engineer (PE/SE).
 
 ---
 
-## Key Architecture Highlights
+## 1. Project Overview & Competition Details
+- **Competition:** [Google – Agent Harness on Physical-Engineering's Last Exam](https://www.kaggle.com/competitions/physical-engineerings-last-exam) (Kaggle Featured Hackathon, **$400,000** prize pool, final deadline **January 5, 2027, 11:59 PM UTC**).
+- **Upstream Benchmark Repo:** [`google-research/ple`](https://github.com/google-research/ple) (synced to commit **`40357c967e`**, 2026-12-22 — **12 Google-sponsored models**).
+- **Kaggle Companion Notebook:** [`praxis-ple-autonomous-agent-harness-for-physical`](https://www.kaggle.com/code/mshahzaibali/praxis-ple-autonomous-agent-harness-for-physical) *(Version #2 Successful — 14 cells, standalone-safe)*.
 
-1. **Multi-Role Hard-Gate Workflow (`src/agent/orchestrator.py`):**
-   - **Phase 1 — Planner (8% time, read-only):** Maps workspace files, extracts exact deliverable paths/formats, and logs hard safety/feasibility constraints (`G=1` gate).
-   - **Phase 2 — Worker (compute-first):** Executes all engineering calculations via Python inside the isolated task container, persists deliverables early, and maintains an in-memory **Engineering State Ledger**.
-   - **Phase 3 — Independent PE Verifier (20% time, fresh context):** Re-opens deliverables on disk, validates formats (`.py`, `.zip`, `.xlsx`, `.docx`, `.pdf`, `.ifc`, `.json`), checks hard constraints, and returns actionable numbered gaps for up to 2 fix rounds.
-   - **Adaptive Fast Mode:** Automatically skips plan/verify overhead on short smoke/MCP checks (`< 600s`).
+## 2. Problem Statement & Objectives
+PLE evaluates autonomous agents on **85 long-horizon, real-world engineering tasks** (**29 public dev** + **56 hidden test**: 6 Structural, 9 Civil, 18 Electrical, 23 Mechanical). Tasks run up to 6 hours inside isolated, network-disabled containers containing drawings, soil borings, spreadsheets, specs, and local MCP app servers.
 
-2. **Four Engineering Domain Toolkits (`src/tools/domains/`):**
-   - **Structural:** Load-path equilibrium, diaphragm unit shear/chord force, DCR checks, ASCE 7/AISC/AISI checklist.
-   - **Civil & Geotechnical:** Bearing/settlement references, broad-crested weir flow, FoS, Proctor compaction acceptance, estimate row reconciliation.
-   - **Electrical:** Exact AC voltage-drop (1Φ/3Φ with reactance & PF), NEC ampacity derating, PV/interconnection checklist, Division 26 specs.
-   - **Mechanical / MEP / Fire:** Hydronic GPM & pipe velocity, 25-year NPV/LCC cash-flow helpers, LES `D*/dx` mesh ratio, clash-free IFC4 checks.
-   - **100% Fair-Play Compliant:** Detects disciplines purely from generic prompt vocabulary—no task-ID branching, no hard-coded answers, no reading of graders or `artifacts/`.
+Standard single-loop coding agents fail for two reasons:
+1. **Asymmetric hard-constraint penalties:** Constrained items score `s = 0.4·p + 0.6·G·O'`, where failing *even one* safety or feasibility constraint sets `G = 0` and caps item score at **`0.40`**.
+2. **Long-horizon context drift:** Multi-file investigations rapidly exhaust context windows, causing agents to lose units, deliverables, or code clauses during compaction.
 
-3. **All 12 Google-Sponsored Models & Fixed Pareto Pricing (`src/models/`):**
-   - Synced with `google-research/ple` commit `40357c967e` (2026-12-22), including **`google-cloud/gemini-helium`**.
-   - Ready to switch via `configs/*.yaml` with zero code changes.
-   - Provider-quirk safe guards verified against `google-research/ple/docs/models.md`: Gemini `xhigh` effort for Neon/Hydrogen/Helium (`max` → `xhigh`) and `high` for Argon/Carbon (`max`/`xhigh` → `high`, never `thinkingBudget`), Claude explicit ephemeral `cache_control` breakpoints and signed thinking-block preservation, Responses API fallback for GPT-6 local runs, automatic `max_completion_tokens` → `max_tokens` adaptation.
-   - Live token and fixed-rate USD cost tracking per phase and per task.
+**Objective:** Build a modular, Fair-Play-compliant, multi-model agent harness that maximizes hard-gate reliability (`G = 1`) and performance–cost Pareto efficiency.
 
-4. **Dynamic MCP Server Discovery (`src/tools/mcp_registry.py`):**
-   - Exposes small MCP catalogs directly (`<= 128` tools and `<= 40 KB` schema JSON) and automatically switches large catalogs to ranked `mcp_find` + `mcp_call` search proxy.
+## 3. Key Contributions
+1. **Multi-Role Hard-Gate Workflow (`src/agent/orchestrator.py`):** Isolates **Planner** (read-only), **Compute-First Worker**, and **Independent PE Verifier** (fresh context, read-only) with up to 2 fix rounds, plus adaptive fast mode for short `< 600s` checks.
+2. **Persistent Engineering State Ledger (`src/tools/ledger.py`):** Tracks deliverables, hard/soft constraints, verified calculations (with units), and assumptions in memory across context compaction without polluting deliverable folders.
+3. **Four Generic Engineering Domain Toolkits (`src/tools/domains/`):** Prompt-vocabulary-based checklists and textbook Python verifiers across Structural, Civil, Electrical, and Mechanical disciplines — **zero task-ID branching**.
+4. **12-Model Resilient Streaming Client (`src/models/`):** Fixed competition Pareto pricing tracker, provider-quirk guards (`xhigh` for Neon/Hydrogen/Helium, `high` cap for Argon/Carbon, Claude ephemeral `cache_control`, signed thinking preservation, Responses API fallback).
+5. **Dynamic MCP Discovery (`src/tools/mcp_registry.py`):** Direct tool registration (`<= 128` tools, `<= 40 KB` JSON) with automatic ranked `mcp_find`/`mcp_call` proxy fallback.
 
-5. **Two-Stage Context Compaction (`src/agent/compaction.py`):**
-   - Stage 1 trims old already-read tool outputs; Stage 2 summarizes older turns while preserving Claude thinking signatures **and** re-injecting the live `EngineeringLedger`.
+## 4. Architecture & Workflow
+![Praxis-PLE Architecture](reports/figures/fig1_architecture.png)
 
----
+1. **Recon & Plan (8% time, read-only):** Inventories workspace files/MCP tools, records deliverable paths/formats and `HARD` constraints in `EngineeringLedger`.
+2. **Compute-First Work:** Runs all calculations in Python, writes working drafts early (files survive timeout), validates formats and units, updates ledger.
+3. **Independent PE Verify (20% time, fresh context, read-only):** Re-opens deliverables on disk, runs automated gate evaluation, checks integrity/calculations, and emits `PASS` or numbered file-specific gaps for up to `MAX_FIX_ROUNDS = 2`.
+4. **Two-Stage Compaction (`src/agent/compaction.py`):** Trims old read tool outputs first, then summarizes older turns while preserving Claude thinking signatures and re-injecting the live ledger.
 
-## Repository Layout
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for container limits and protocol details.
 
+## 5. Four Engineering Domains
+| Discipline | Public Dev | Hidden Test | Key Verification Helpers (`src/tools/domains/`) |
+|---|---:|---:|---|
+| **Structural** | 4 | 6 | Load equilibrium, diaphragm unit shear & chord force, DCR `<= 1.0`, ASCE 7 / AISC / AISI checks |
+| **Civil & Geotech** | 9 | 9 | Broad-crested weir flow, FoS, Proctor compaction acceptance, estimate row reconciliation |
+| **Electrical** | 9 | 18 | AC voltage-drop (1Φ/3Φ w/ reactance & PF), NEC ampacity derating, PV/PTO blocker checklist |
+| **Mechanical / MEP / Fire** | 7 | 23 | Hydronic GPM & pipe velocity, NPV/LCC cash flows, LES `D*/dx` mesh ratio, IFC4 checks |
+
+## 6. Technology Stack
+- **Runtime:** Python 3.12+ (container) / 3.13 (local QA), `openai==3.26.1`, `websockets==15.0.1`
+- **Protocol:** Official `google-research/ple` WebSocket serve protocol v1 (`taskbridge.py`, Apache-2.0)
+- **Dev & QA:** `pytest`, `pytest-asyncio`, `pyyaml`, `numpy`, `matplotlib`, GitHub Actions Linux CI
+
+## 7. Twelve Google-Sponsored Model Configurations
+Synced against `google-research/ple` commit `40357c967e` (2026-12-22):
+
+| `model_api` (`google-cloud/<id>`) | Input / Output / Cached ($/1M) | Default Effort | Context Window | Config Profile |
+|---|---|---|---:|---|
+| `gemini-4-hydrogen` *(default target)* | $1.50 / $7.50 / $0.075 | `xhigh` | 1,048,576 | `submission.yaml`, `configs/gemini-4-hydrogen.yaml` |
+| `gemini-helium` *(added 2026-12-22)* | $1.50 / $7.50 / $0.075* | `xhigh` | 1,048,576 | `configs/gemini-helium.yaml` |
+| `gemini-4-neon` | $3.00 / $15.00 / $0.15 | `xhigh` | 1,048,576 | Registry ready |
+| `gemini-4-carbon` | $4.00 / $20.00 / $0.20 | `high` | 1,048,576 | Registry ready |
+| `gemini-4-argon` | $4.00 / $20.00 / $0.20 | `high` | 1,048,576 | `configs/gemini-4-argon.yaml` |
+| `gemini-3.8-flash` | $1.50 / $7.50 / $0.15 | `high` | 1,048,576 | Registry ready |
+| `gemini-3.1-pro-preview` | $2.00 / $12.00 / $0.20† | `high` | 1,048,576 | Registry ready |
+| `claude-opus-5-5` | $4.00 / $20.00 / $0.20 | `max` | 200,000 | `configs/claude-opus-5-5.yaml` |
+| `glm-5.2` | $1.40 / $4.40 / $0.14 | `max` | 200,000 | `configs/glm-5.2.yaml` |
+| `llama-4-maverick` | $0.35 / $1.15 / N/A | none | 256,000 | Registry ready |
+| `gemma-4-26b` | $0.15 / $0.60 / $0.015 | `high` | 131,072 | Registry ready |
+| `gpt-oss-120b` | $0.09 / $0.36 / N/A | `high` | 131,072 | `configs/gpt-oss-120b.yaml` |
+
+*\*Helium rate reflects published Google API pricing (implicit cache); confirm fixed competition rate on the pinned Kaggle thread. †Above 200K context: `$4.00 / $18.00 / $0.40`.*
+
+## 8. Repository Structure
 ```text
 Google-PLE-Agent-Harness/
-├── submission.yaml                # Official PLE entry specification (default: gemini-4-hydrogen)
-├── serve.py                       # Official WebSocket serve protocol v1 entrypoint
-├── taskbridge.py                  # Official Apache-2.0 protocol v1 bridge from google-research/ple
-├── requirements.txt               # Minimal pinned container dependencies (openai, websockets)
-├── requirements-dev.txt           # Local test & plotting dependencies
-├── LICENSE                        # Apache-2.0 (code) — writeup/docs CC BY 4.0
-├── PROJECT_STATUS.md              # Honest build, test, and submission-readiness tracker
-├── configs/                       # Drop-in profiles for Google-sponsored models
+├── submission.yaml                # Official PLE spec (default: google-cloud/gemini-4-hydrogen)
+├── serve.py                       # WebSocket protocol v1 entrypoint
+├── taskbridge.py                  # Official Apache-2.0 protocol bridge
+├── pyproject.toml                 # Package & pytest metadata
+├── requirements.txt               # Minimal pinned container deps (openai, websockets)
+├── requirements-dev.txt           # Local testing & figure deps
+├── .env.example                   # Safe placeholder env template (never commit secrets)
+├── .github/workflows/ci.yml       # Ubuntu Linux pytest + official kit validate CI
+├── LICENSE                        # Apache-2.0 (code); writeup/docs CC BY 4.0
+├── PROJECT_STATUS.md              # Verified checkpoint & blocker tracker
+├── configs/                       # 6 drop-in Google-sponsored model profiles
 ├── src/
 │   ├── agent/                     # Orchestrator, prompts, two-stage compaction
-│   ├── models/                    # 12-model fixed-pricing registry & resilient SSE client
+│   ├── models/                    # 12-model registry & resilient SSE client
 │   ├── tools/                     # Container tools, MCP registry, ledger, 4 domain toolkits
 │   ├── verification/              # Artifact format validator, unit checker, G-gate evaluator
 │   └── evaluation/                # Exact PLE scoring formula, Pareto frontier, JSONL logger
-├── tests/                         # Unit + official kit.spec + live WebSocket E2E tests
-├── notebooks/                     # Kaggle companion notebook
-├── scripts/                       # Figure generator, notebook builder, pre-submission checker
-├── docs/                          # Architecture deep-dive
-├── reports/                       # Stage-1 Kaggle writeup draft & generated figures
-├── logs/                          # Local experiment logs (gitignored)
-└── artifacts/                     # MUST be populated by official `eval/run.py` on Docker/WSL2
+├── tests/                         # 30 unit, kit.spec, secret & live WS/MCP/cancel E2E tests
+├── notebooks/                     # Standalone-safe 14-cell Kaggle companion notebook
+├── scripts/                       # Figure generator, notebook builder, portable validator, eval runner
+├── docs/ARCHITECTURE.md           # Technical architecture & Fair-Play guarantees
+├── reports/                       # Stage-1 writeup draft & 4 PNG figures
+└── artifacts/                     # Reserved for official `eval/run.py` outputs (not fabricated)
 ```
 
----
-
-## Quick Start (Local Validation & Unit/E2E Tests)
-
+## 9. Installation, Configuration & Execution
 ```bash
+# Local development & QA
 python -m pip install -r requirements-dev.txt
+
+# Optional: point to your google-research/ple checkout for official kit.spec checks
+export PLE_REPO_PATH=/path/to/ple
+
+# Run tests, portable pre-submission validator, and regenerate figures/notebook
 python -m pytest -v
 python scripts/check_submission.py
 python scripts/generate_figures.py
+python scripts/build_notebook.py
 ```
 
-## Official Evaluation & Artifact Generation (Requires Docker + WSL2 + HF Access)
+To switch target foundation models, copy any profile from `configs/` over `submission.yaml` (e.g., `cp configs/gemini-helium.yaml submission.yaml`). Non-secret tuning knobs live under `env:` (`ENABLE_PLAN_VERIFY`, `ENABLE_DOMAIN_GUIDANCE`, `MAX_FIX_ROUNDS`, `PLAN_TIME_SHARE`, `VERIFY_TIME_SHARE`, `COMPACT_AT_TOKENS`, `MAX_OUTPUT_TOKENS`, `REASONING_EFFORT`).
 
-Per `google-research/ple`, generating real `artifacts/` for the 29 public dev tasks requires **Docker**, **Harbor 0.20.0**, a gated **Hugging Face token** (`google/physical-engineerings-last-exam`), and a model proxy (`kit/model_proxy`) or local API endpoint:
+## 10. Official Evaluation Methodology & Reproducibility
+Official Stage-1/Stage-2 evaluation requires a **Linux/WSL2/Docker host** (**6+ CPUs, 16.25+ GB Docker VM RAM, ~10 GB base images + ~17 GB per MCP world image**), **`uv`**, **Harbor `0.20.0`**, gated **Hugging Face read access** (`google/physical-engineerings-last-exam`), and model proxy credentials (or a local open-weight model documented in the Writeup).
 
 ```bash
-# Inside WSL2 / Linux with Docker running:
-git clone https://github.com/google-research/ple.git
-cd ple
-uv tool install harbor==0.20.0 --with websockets
-export HF_TOKEN=<your-hf-read-token>
-
-# Validate harness build, connectivity, smoke task, and MCP check:
-uv run python -m kit check /path/to/Google-PLE-Agent-Harness
-
-# Run all 29 public dev tasks and export official artifacts/:
-uv run python eval/run.py /path/to/Google-PLE-Agent-Harness --env-file local.env
-
-# Verify artifacts/ before committing:
-uv run python -m kit artifacts /path/to/Google-PLE-Agent-Harness
+# Turnkey official evaluation on a supported Linux/Docker VM:
+bash scripts/run_official_eval.sh /path/to/external/local.env
 ```
 
-## Switching Foundation Models
+Stage 2 scores finalists across **3 runs × 56 hidden tasks (168 runs)** and ranks systems by mean score on the **performance–cost Pareto frontier** above **`0.138`**.
 
-Copy any profile from `configs/` over `submission.yaml`:
+## 11. Actual Verified Results vs Pending Evaluation
+- **Verified Local & CI-Ready Checks (30/30 passed):** Unit tests across all 4 domains, 12-model registry/pricing parity (`40357c967e`), `kit.spec` validation on all 7 YAML configs, 0 secret hits, 0 CRLF files, 0 symlinks, and **4 live WebSocket Protocol v1 E2E tests** (single-worker, multi-role `Plan→Work→Verify→Fix` w/ Claude `cache_control`, official-mirrored Streamable-HTTP SSE MCP roundtrip, and `cancel` → `done`).
+- **Verified Kaggle Notebook Execution:** Version #2 succeeded on Kaggle CPU (`14 cells`, `12 models`, `gemini-4-hydrogen`, `gemini-helium`, `Gate check: PASS`, zero errors).
+- **Official 29-Task Benchmark Evaluation (`eval/run.py` & `artifacts/`):** **NOT yet executed** (blocked on Docker/WSL2 Linux host, `HF_TOKEN`, and model proxy credentials). **Zero benchmark scores or `artifacts/` have been fabricated.** Do *not* interpret 30/30 unit tests as official benchmark scores.
 
-- `configs/gemini-4-hydrogen.yaml` (default — $1.50 / $7.50 / $0.075 cached per 1M, `xhigh`)
-- `configs/gemini-helium.yaml` ($1.50 / $7.50 / $0.075 cached per 1M API tier, `xhigh` — added 2026-12-22)
-- `configs/gemini-4-argon.yaml` ($4.00 / $20.00 / $0.20 cached per 1M, `high`)
-- `configs/claude-opus-5-5.yaml` ($4.00 / $20.00 / $0.20 cached per 1M, `max`)
-- `configs/glm-5.2.yaml` ($1.40 / $4.40 / $0.14 cached per 1M, `max`)
-- `configs/gpt-oss-120b.yaml` ($0.09 / $0.36 per 1M — lowest cost tier, `high`)
+## 12. Limitations
+- No official `eval/run.py` dev-set scores or `artifacts/` committed yet.
+- `gemini-helium` pricing uses published Google API rates pending confirmation on the pinned Kaggle thread.
+- Local Windows 10 host (i5-6300U, 2C/4T, 7.89 GB RAM) cannot run Harbor/Docker world images.
 
-## License & Citation
-
-- **Software & harness code:** Apache License 2.0 (`LICENSE`).
-- **Writeup & documentation:** CC BY 4.0.
-- **PLE Benchmark Citation:**
-  > Rujun Han et al., *PLE: Physical-Engineering's Last Exam*, arXiv:2610.30537 (2026).  
-  > Google – Agent Harness on Physical-Engineering's Last Exam, Kaggle (2026).
+## 13. Author, License & Citation
+- **Author:** Shahzaib (`mshahzaib101-tech` / Kaggle: `mshahzaibali`)
+- **License:** Apache License 2.0 ([LICENSE](LICENSE)) for code; CC BY 4.0 for writeup & documentation.
+- **Citation:** Rujun Han et al., *PLE: Physical-Engineering's Last Exam*, [arXiv:2610.30537](https://arxiv.org/abs/2610.30537) (2026); Google – Agent Harness on Physical-Engineering's Last Exam, Kaggle (2026).

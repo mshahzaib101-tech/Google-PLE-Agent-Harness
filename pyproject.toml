@@ -1,0 +1,22 @@
+[project]
+name = "praxis-ple-harness"
+version = "1.0.0"
+description = "Domain-aware, hard-gate-verified autonomous engineering agent harness for Google - Physical-Engineering's Last Exam (PLE)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Shahzaib" }]
+keywords = ["ple", "kaggle", "agent-harness", "engineering", "mcp", "verification"]
+dependencies = [
+    "openai==3.26.1",
+    "websockets==15.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pyyaml>=6.0",
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+]

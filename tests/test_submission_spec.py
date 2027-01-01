@@ -2,13 +2,36 @@
 
 from __future__ import annotations
 
+import os
 import pathlib
 import sys
+from typing import Optional
 
 import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-OFFICIAL_PLE = pathlib.Path(r"D:\Kaggle-Competitions\official-ple-repo\ple-main")
+
+
+def _find_official_ple() -> Optional[pathlib.Path]:
+    """Resolves official `google-research/ple` checkout portably via env or sibling paths."""
+    candidates: list[pathlib.Path] = []
+    env_path = os.environ.get("PLE_REPO_PATH")
+    if env_path:
+        candidates.append(pathlib.Path(env_path))
+    candidates.extend(
+        [
+            ROOT / "_official_ple",
+            ROOT.parent / "official-ple-repo" / "ple-main",
+            ROOT.parent / "ple",
+        ]
+    )
+    for cand in candidates:
+        if (cand / "kit" / "spec.py").is_file():
+            return cand
+    return None
+
+
+OFFICIAL_PLE = _find_official_ple()
 
 
 @pytest.mark.parametrize(
@@ -16,7 +39,7 @@ OFFICIAL_PLE = pathlib.Path(r"D:\Kaggle-Competitions\official-ple-repo\ple-main"
     [ROOT / "submission.yaml"] + sorted((ROOT / "configs").glob("*.yaml")),
 )
 def test_submission_yaml_valid_against_official_kit(cfg_path: pathlib.Path) -> None:
-    if OFFICIAL_PLE.exists():
+    if OFFICIAL_PLE is not None:
         sys.path.insert(0, str(OFFICIAL_PLE))
         from kit import spec as kit_spec
 
@@ -43,5 +66,4 @@ def test_no_secrets_in_repo_files() -> None:
                 continue
             text = path.read_text(encoding="utf-8", errors="ignore")
             for marker in suspicious:
-                # Ignore literal documentation regexes if absent
                 assert marker not in text, f"Possible secret prefix {marker!r} in {path}"
