@@ -39,6 +39,8 @@ Upstream reference synced: **`google-research/ple` commit `40357c967e22240509792
   - Missing tools: `docker`, WSL2 Linux distro (`wsl.exe` stub only), `uv`, `harbor==0.20.0`, `hf`, `gcloud`.
   - Missing credentials: `HF_TOKEN` (gated `google/physical-engineerings-last-exam`), `MODEL_PROXY_URL`/`MODEL_PROXY_KEY` (or API/local open-weight model credentials).
 - **Next Action on a Capable Linux/Docker VM (Before Jan 5, 2027, 11:59 PM UTC):**
-  1. Run `bash scripts/run_official_eval.sh /path/to/external/local.env` (8+ vCPUs, 20–32 GB RAM, 100+ GB SSD).
-  2. Commit harness + `artifacts/` together, confirm `uv run python -m kit check . --env-file /path/to/external/local.env` reports `ready to submit`, push to `main`, and update the submitted Kaggle Writeup with genuine scores and the new 40-char commit SHA.
-  3. Optionally confirm `gemini-helium` fixed competition pricing on the pinned Kaggle *Model Pricing Clarification* thread.
+  Follow [docs/LINUX_VM_EVAL_GUIDE.md](docs/LINUX_VM_EVAL_GUIDE.md):
+  1. Run `bash scripts/run_official_eval.sh /path/to/external/local.env --preflight-only` to verify host & external env safety.
+  2. Run a 1-task smoke test (`--tasks data-center-site-model`), then the full 29-task evaluation via `bash scripts/run_official_eval.sh /path/to/external/local.env`.
+  3. Commit harness + `artifacts/` together, confirm `uv run python -m kit check . --env-file /path/to/external/local.env` reports `ready to submit`, push to `main`, and update the submitted Kaggle Writeup with genuine scores and the new 40-char commit SHA.
+  4. Optionally confirm `gemini-helium` fixed competition pricing on the pinned Kaggle *Model Pricing Clarification* thread.

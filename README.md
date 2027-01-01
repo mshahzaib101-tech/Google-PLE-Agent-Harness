@@ -127,9 +127,14 @@ To switch target foundation models, copy any profile from `configs/` over `submi
 Official Stage-1/Stage-2 evaluation requires a **Linux/WSL2/Docker host** (**6+ CPUs, 16.25+ GB Docker VM RAM, ~10 GB base images + ~17 GB per MCP world image**), **`uv`**, **Harbor `0.20.0`**, gated **Hugging Face read access** (`google/physical-engineerings-last-exam`), and model proxy credentials (or a local open-weight model documented in the Writeup).
 
 ```bash
-# Turnkey official evaluation on a supported Linux/Docker VM:
+# 1. Read-only preflight check (verifies OS, CPU, RAM, disk, Docker, uv, Harbor, LF endings, external env):
+bash scripts/run_official_eval.sh /path/to/external/local.env --preflight-only
+
+# 2. Turnkey official evaluation on a supported Linux/Docker VM:
 bash scripts/run_official_eval.sh /path/to/external/local.env
 ```
+
+See [docs/LINUX_VM_EVAL_GUIDE.md](docs/LINUX_VM_EVAL_GUIDE.md) for a step-by-step beginner-friendly Ubuntu 22.04/24.04 setup, Hugging Face access, Vertex AI proxy / judge config, smoke-test, recovery (`--regrade`), and final `kit check` walkthrough.
 
 Stage 2 scores finalists across **3 runs × 56 hidden tasks (168 runs)** and ranks systems by mean score on the **performance–cost Pareto frontier** above **`0.138`**.
 

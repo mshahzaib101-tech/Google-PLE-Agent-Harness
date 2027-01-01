@@ -44,6 +44,12 @@ jobs:
           python -m kit models
           python -m kit validate "${{ github.workspace }}"
 
+      - name: Verify eval scripts, preflight checker & submission validator
+        run: |
+          bash -n scripts/run_official_eval.sh
+          python scripts/preflight_linux_eval.py --check-repo-only
+          PLE_REPO_PATH=_official_ple python scripts/check_submission.py
+
       - name: Verify headless notebook execution (repo & standalone)
         run: |
           python -c "

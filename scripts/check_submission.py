@@ -2,9 +2,10 @@
 """Local pre-submission readiness validator for Praxis-PLE Harness.
 
 Checks:
-1. `submission.yaml` and all `configs/*.yaml` against official `google-research/ple` `kit.spec`.
-2. Required root files exist (`submission.yaml`, `serve.py`, `taskbridge.py`, `requirements.txt`, `LICENSE`).
-3. Honest status of `artifacts/` (never fabricates or fakes dev outputs).
+1. Required root files exist (`submission.yaml`, `serve.py`, `taskbridge.py`, `requirements.txt`, `LICENSE`, `README.md`).
+2. `submission.yaml` and all `configs/*.yaml` profiles against official `google-research/ple` `kit.spec`.
+3. Repository hygiene (LF line endings on runtime/config/shell files, no symlinks, size < 1 GiB).
+4. Honest status of `artifacts/` (checks `manifest.json` JSON shape if present; never fabricates dev outputs).
 
 Uses portable discovery for the official `google-research/ple` clone:
 1. `PLE_REPO_PATH` environment variable (if set)
@@ -15,12 +16,16 @@ Uses portable discovery for the official `google-research/ple` clone:
 
 from __future__ import annotations
 
+import json
 import os
 import pathlib
 import sys
 from typing import Optional
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+MAX_REPO_BYTES = 1024 * 1024 * 1024
+LF_SUFFIXES = {".py", ".sh", ".yaml", ".yml"}
+IGNORED_PARTS = {".git", "_official_ple", "__pycache__", ".pytest_cache", ".venv", "venv"}
 
 
 def find_official_ple() -> Optional[pathlib.Path]:
@@ -53,30 +58,68 @@ def main() -> int:
         else:
             print(f"[OK] Present: {rel}")
 
+    # Hygiene checks (LF endings, symlinks, repo size)
+    crlf_files: list[str] = []
+    symlinks: list[str] = []
+    total_bytes = 0
+    for p in ROOT.rglob("*"):
+        if any(part in IGNORED_PARTS for part in p.parts):
+            continue
+        if p.is_symlink():
+            symlinks.append(str(p.relative_to(ROOT)))
+            continue
+        if p.is_file():
+            total_bytes += p.stat().st_size
+            if p.suffix in LF_SUFFIXES and b"\r\n" in p.read_bytes():
+                crlf_files.append(str(p.relative_to(ROOT)))
+
+    if crlf_files:
+        errors.append(f"CRLF endings detected: {', '.join(crlf_files[:5])}")
+    else:
+        print("[OK] LF line endings verified on .py/.sh/.yaml/.yml")
+
+    if symlinks:
+        print(f"[WARN] Symlinks present: {', '.join(symlinks[:5])}")
+
+    size_mb = total_bytes / (1024 * 1024)
+    if total_bytes > MAX_REPO_BYTES:
+        errors.append(f"Repo size {size_mb:.1f} MiB exceeds official 1 GiB limit")
+    else:
+        print(f"[OK] Repo size: {size_mb:.2f} MiB (limit: 1024 MiB)")
+
     official_ple = find_official_ple()
     if official_ple is not None:
         sys.path.insert(0, str(official_ple))
         from kit import spec as kit_spec
 
-        try:
-            sub = kit_spec.load(ROOT / "submission.yaml")
-            reason = kit_spec.local_only(sub.model)
-            if reason:
-                errors.append(reason)
-            else:
-                print(f"[OK] Official kit.spec validated ({official_ple}): name={sub.name}, model_api={sub.model.api}")
-        except Exception as exc:
-            errors.append(f"kit.spec validation failed: {exc}")
+        cfg_paths = [ROOT / "submission.yaml"] + sorted((ROOT / "configs").glob("*.yaml"))
+        for cfg in cfg_paths:
+            try:
+                sub = kit_spec.load(cfg)
+                reason = kit_spec.local_only(sub.model)
+                if reason:
+                    errors.append(f"{cfg.name}: {reason}")
+                else:
+                    label = "submission.yaml" if cfg == ROOT / "submission.yaml" else f"configs/{cfg.name}"
+                    print(f"[OK] kit.spec validated {label}: name={sub.name}, model_api={sub.model.api}")
+            except Exception as exc:
+                errors.append(f"kit.spec validation failed for {cfg.name}: {exc}")
     else:
         print("[WARN] Official google-research/ple clone not found; set PLE_REPO_PATH to enable kit.spec check.")
 
     art_dir = ROOT / "artifacts"
     manifest = art_dir / "manifest.json"
     if manifest.is_file():
-        print("[OK] artifacts/manifest.json present.")
+        try:
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+            task_count = len(data.get("tasks", {})) if isinstance(data, dict) else 0
+            print(f"[OK] artifacts/manifest.json present (format={data.get('format')}, tasks={task_count}).")
+        except Exception as exc:
+            errors.append(f"Invalid artifacts/manifest.json: {exc}")
     else:
         print("[PENDING] artifacts/manifest.json not yet generated.")
-        print("          Run `bash scripts/run_official_eval.sh <local.env>` on a Docker/Linux VM with HF_TOKEN & model proxy.")
+        print("          See docs/LINUX_VM_EVAL_GUIDE.md or run:")
+        print("          bash scripts/run_official_eval.sh /path/to/external/local.env")
 
     if errors:
         print("\nFAILED:")
