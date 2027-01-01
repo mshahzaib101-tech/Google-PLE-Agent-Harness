@@ -1,10 +1,13 @@
 # Praxis-PLE: Domain-Aware, Hard-Gate-Verified Autonomous Engineering Agent Harness
 
-> **GitHub Repository:** `<INSERT_GITHUB_REPO_URL_AFTER_PUBLICATION>`  
-> **Commit SHA (40-char):** `<RUN: git rev-parse HEAD AFTER FINAL DEV ARTIFACTS COMMIT>`  
-> **Target Stage-2 Model:** `google-cloud/gemini-4-hydrogen`  
-> **Local Dev Judge Model:** `<INSERT_JUDGE_MODEL_USED_BY_EVAL_RUN_PY>`  
-> **Status:** Complete, locally protocol-verified harness **draft** — live 29-task dev-set metrics and official `artifacts/` MUST be populated via `uv run python eval/run.py` on a Docker/WSL2 host before final submission. No scores below are estimated or fabricated.
+> **GitHub Repository:** https://github.com/mshahzaib101-tech/Google-PLE-Agent-Harness  
+> **Code-Pinned Commit SHA (40-char):** `bf328618a4ea4e0058c44989dc4a0b97b6cb43ed`  
+> **Kaggle Notebook (Private, Version 2 of 2, Successful in 19.5s):** https://www.kaggle.com/code/mshahzaibali/praxis-ple-autonomous-agent-harness-for-physical  
+> **Target Stage-2 Model:** `google-cloud/gemini-4-hydrogen` (`REASONING_EFFORT: "xhigh"`)  
+> **Local Verification:** `30/30` automated `pytest` tests passed locally (Python 3.13.5, `25.92s`) and `scripts/check_submission.py` passed (`kit.spec`, `local_only=False`, 12/12 model parity vs `google-research/ple@40357c967e22240509792623c54ffd4a61e044d3`, 0 secret-scan hits).  
+> **GitHub Actions Linux CI:** Run `53122998068` **PASSED** on both Python 3.12 and Python 3.13 (https://github.com/mshahzaib101-tech/Google-PLE-Agent-Harness/actions/runs/53122998068) — passed `pytest -v` (`30/30`), official Linux `python -m kit models` and `python -m kit validate` (pinned to `google-research/ple@40357c967e22240509792623c54ffd4a61e044d3`), headless 14-cell notebook execution, and LF line-ending checks.  
+> **Official 29-Task Evaluation Status:** **NOT RUN** — official `eval/run.py` and `artifacts/` remain pending due to local hardware/Docker/WSL2 resources, gated `HF_TOKEN`, and model proxy credentials. No official benchmark scores are claimed or fabricated.  
+> **Kaggle Writeup Submission:** **`Submitted!`** at https://www.kaggle.com/competitions/physical-engineerings-last-exam/writeups/new-writeup-1797871176371 (editable until Jan 6, 2027 at 4:59 AM GMT+5).
 
 ---
 
@@ -114,10 +117,10 @@ Praxis-PLE separates provider-specific wire quirks (`src/models/registry.py` and
 - **Official Schema & Model Parity:** `submission.yaml` and all 6 `configs/*.yaml` profiles passed `google-research/ple/kit/spec.py` (`local_only=False`), with 12/12 parity against `kit.models.GOOGLE_CLOUD` (`40357c967e`) and **0 secret-scan hits**.
 - **Automated Test Suite (`pytest -v`):** **30/30 passed** (0 warnings) covering fixed pricing (including `gemini-3.1-pro-preview`'s `>200K` tier), Gemini `xhigh`/`high` quirk guards, 4 engineering domain toolkits, format validators (`.py`, `.ifc`, `.pdf`, `.zip`, `.json`), two-stage compaction with ledger preservation, MCP discovery, exact PLE scoring (`0.4p + 0.6·G·O'`), and Pareto frontier filtering.
 - **Four Live WebSocket Protocol v1 E2E Tests:** Spawned real `serve.py` against mock OpenAI SSE servers confirming: (a) fast single-worker flow (`task → ledger_update → write_file → read_file → usage → done`), (b) full multi-role `Plan → Work → Independent Verify → Fix` flow with verified Claude ephemeral `cache_control` breakpoints, (c) Streamable-HTTP SSE MCP roundtrip mirroring official `kit/check.py` (`apps__secret_word`), and (d) graceful `cancel` timeout emitting `done`.
-- **CI & Turnkey Eval Automation:** Includes `.github/workflows/ci.yml` (Ubuntu Linux `kit validate` + `pytest` + notebook check on push) and `scripts/run_official_eval.sh` for one-command Docker/Harbor execution.
+- **CI & Turnkey Eval Automation:** GitHub Actions run `53122998068` **PASSED** on both Python 3.12 and Python 3.13 (`pytest -v`, official Linux `python -m kit models` & `python -m kit validate` pinned to `40357c967e22240509792623c54ffd4a61e044d3`, headless 14-cell notebook check, and LF endings). Includes `scripts/run_official_eval.sh` for one-command Docker/Harbor execution.
 
 ### Hardware & Evaluation Environment Blocker
-The local Windows 10 Pro host (Build 19045, Dell Latitude E7470, Intel i5-6300U **2 cores / 4 threads**, **7.89 GB RAM**, **`1.49 GB` free on `C:\`**, primary workspace migrated to **`E:\` with `13.17 GB` free**) has virtualization enabled in firmware but lacks Docker/WSL2 and falls below the official `eval/README.md` minimum (**6+ CPUs, 16.25 GB Docker VM RAM, 10 GB base images + ~17 GB per MCP world image**). Official `python -m kit` CLI also requires Linux (`fcntl`).
+The local Windows 10 Pro host (Build 19045, Dell Latitude E7470, Intel i5-6300U **2 cores / 4 threads**, **7.89 GB RAM**, **`0.35 GB` free on `C:\`**, **`7.56 GB` free on `D:\`**, **`13.12 GB` free on `E:\`**) has virtualization enabled in firmware but lacks Docker, a WSL2 Linux distro, `uv`, Harbor `0.20.0`, `HF_TOKEN`, and model proxy credentials, and falls below the official `eval/README.md` minimum (**6+ CPUs, 16.25 GB Docker VM RAM, 10 GB base images + ~17 GB per MCP world image**). Official `python -m kit` CLI also requires Linux (`fcntl`).
 
 ### Future Improvements & Conclusion
 Before the **January 5, 2027** deadline, executing `uv run python -m kit check` and `uv run python eval/run.py` on a Linux/Docker VM (with gated `HF_TOKEN` and model proxy credentials — or a local open-weight model documented here per host guidance) will produce official `artifacts/` and measured scores across ≥ 2 models to populate the *Pending* cells and Figures 2–3 overlays. Key post-evaluation engineering targets include PDF blueprint/table extraction helpers, adaptive verification-round routing by task complexity, and prompt-caching cost ablations.

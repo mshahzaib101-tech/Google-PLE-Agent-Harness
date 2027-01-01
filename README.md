@@ -7,6 +7,7 @@
 [![Protocol: PLE v1](https://img.shields.io/badge/Protocol-PLE_Serve_v1-009FDB.svg)](https://github.com/google-research/ple)
 [![Default Model](https://img.shields.io/badge/Default_Model-gemini--4--hydrogen_(xhigh)-FBBF24.svg)](submission.yaml)
 [![Tests: 30 Passed](https://img.shields.io/badge/Local_Tests-30%2F30_Passed-4ADE80.svg)](tests/)
+[![Praxis-PLE CI](https://github.com/mshahzaib101-tech/Google-PLE-Agent-Harness/actions/workflows/ci.yml/badge.svg)](https://github.com/mshahzaib101-tech/Google-PLE-Agent-Harness/actions/runs/53122998068)
 
 > **Engineering Safety Notice:** AI-generated engineering calculations, drawings, memos, and CAD/IFC outputs are **not certified** for real-world construction, permitting, or operation without review and stamping by a licensed Professional Engineer (PE/SE).
 
@@ -14,8 +15,9 @@
 
 ## 1. Project Overview & Competition Details
 - **Competition:** [Google – Agent Harness on Physical-Engineering's Last Exam](https://www.kaggle.com/competitions/physical-engineerings-last-exam) (Kaggle Featured Hackathon, **$400,000** prize pool, final deadline **January 5, 2027, 11:59 PM UTC**).
-- **Upstream Benchmark Repo:** [`google-research/ple`](https://github.com/google-research/ple) (synced to commit **`40357c967e`**, 2026-12-22 — **12 Google-sponsored models**).
-- **Kaggle Companion Notebook:** [`praxis-ple-autonomous-agent-harness-for-physical`](https://www.kaggle.com/code/mshahzaibali/praxis-ple-autonomous-agent-harness-for-physical) *(Version #2 Successful — 14 cells, standalone-safe)*.
+- **Upstream Benchmark Repo:** [`google-research/ple`](https://github.com/google-research/ple) (pinned to full SHA **`40357c967e22240509792623c54ffd4a61e044d3`**, 2026-12-22 — **12 Google-sponsored models**).
+- **Kaggle Companion Notebook:** [`praxis-ple-autonomous-agent-harness-for-physical`](https://www.kaggle.com/code/mshahzaibali/praxis-ple-autonomous-agent-harness-for-physical) *(Private, Version 2 of 2 Successful — 14 cells, 19.5s CPU)*.
+- **Kaggle Writeup Submission:** [`Praxis-PLE: Hard-Gate-Verified Engineering Agent Harness`](https://www.kaggle.com/competitions/physical-engineerings-last-exam/writeups/new-writeup-1797871176371) *(Status: **`Submitted!`** — 6/6 checklist, 1,003/2,000 words, referencing code-pinned commit `bf328618a4ea4e0058c44989dc4a0b97b6cb43ed`)*.
 
 ## 2. Problem Statement & Objectives
 PLE evaluates autonomous agents on **85 long-horizon, real-world engineering tasks** (**29 public dev** + **56 hidden test**: 6 Structural, 9 Civil, 18 Electrical, 23 Mechanical). Tasks run up to 6 hours inside isolated, network-disabled containers containing drawings, soil borings, spreadsheets, specs, and local MCP app servers.
@@ -132,9 +134,11 @@ bash scripts/run_official_eval.sh /path/to/external/local.env
 Stage 2 scores finalists across **3 runs × 56 hidden tasks (168 runs)** and ranks systems by mean score on the **performance–cost Pareto frontier** above **`0.138`**.
 
 ## 11. Actual Verified Results vs Pending Evaluation
-- **Verified Local & CI-Ready Checks (30/30 passed):** Unit tests across all 4 domains, 12-model registry/pricing parity (`40357c967e`), `kit.spec` validation on all 7 YAML configs, 0 secret hits, 0 CRLF files, 0 symlinks, and **4 live WebSocket Protocol v1 E2E tests** (single-worker, multi-role `Plan→Work→Verify→Fix` w/ Claude `cache_control`, official-mirrored Streamable-HTTP SSE MCP roundtrip, and `cancel` → `done`).
-- **Verified Kaggle Notebook Execution:** Version #2 succeeded on Kaggle CPU (`14 cells`, `12 models`, `gemini-4-hydrogen`, `gemini-helium`, `Gate check: PASS`, zero errors).
-- **Official 29-Task Benchmark Evaluation (`eval/run.py` & `artifacts/`):** **NOT yet executed** (blocked on Docker/WSL2 Linux host, `HF_TOKEN`, and model proxy credentials). **Zero benchmark scores or `artifacts/` have been fabricated.** Do *not* interpret 30/30 unit tests as official benchmark scores.
+- **GitHub Actions Linux CI (PASSED):** [Run `53122998068`](https://github.com/mshahzaib101-tech/Google-PLE-Agent-Harness/actions/runs/53122998068) on commit `bf328618a4ea4e0058c44989dc4a0b97b6cb43ed` passed on both **Python 3.12** and **Python 3.13** — `pytest -v` (`30/30`), official Linux `python -m kit models` & `python -m kit validate` (pinned to `google-research/ple@40357c967e22240509792623c54ffd4a61e044d3`), headless 14-cell notebook execution, and LF line-ending checks.
+- **Verified Local Checks (`30/30` passed in `25.92s`):** Unit tests across all 4 domains, 12-model registry/pricing parity (`40357c967e22240509792623c54ffd4a61e044d3`), `kit.spec` validation on all 7 YAML configs (`scripts/check_submission.py`), 0 secret hits, 0 CRLF files, 0 symlinks, and **4 live WebSocket Protocol v1 E2E tests** (single-worker, multi-role `Plan→Work→Verify→Fix` w/ Claude `cache_control`, official-mirrored Streamable-HTTP SSE MCP roundtrip, and `cancel` → `done`).
+- **Verified Kaggle Notebook Execution:** Version 2 of 2 succeeded on Kaggle CPU (`19.5s`, `14 cells`, `12 models`, `gemini-4-hydrogen`, `gemini-helium`, `Gate check: PASS`, zero errors).
+- **Kaggle Writeup Status:** **`Submitted!`** at [new-writeup-1797871176371](https://www.kaggle.com/competitions/physical-engineerings-last-exam/writeups/new-writeup-1797871176371) (`6/6` checklist, `1,003 / 2,000` words, editable until **Jan 6, 2027 at 4:59 AM GMT+5**).
+- **Official 29-Task Benchmark Evaluation (`eval/run.py` & `artifacts/`):** **NOT RUN** (blocked on Linux/Docker/WSL2 host, `uv`, Harbor `0.20.0`, gated `HF_TOKEN`, and model proxy credentials). **Zero benchmark scores or `artifacts/` have been fabricated.** Do *not* interpret `30/30` unit tests as official benchmark scores.
 
 ## 12. Limitations
 - No official `eval/run.py` dev-set scores or `artifacts/` committed yet.
