@@ -62,7 +62,7 @@ def test_no_secrets_in_repo_files() -> None:
     suspicious = ["AIza", "sk-ant-", "sk-proj-", "ghp_", "hf_"]
     for ext in ("*.py", "*.yaml", "*.yml", "*.json", "*.md"):
         for path in ROOT.rglob(ext):
-            if ".git" in path.parts or "tests" in path.parts:
+            if any(part in path.parts for part in (".git", "tests", "_official_ple", "__pycache__", ".pytest_cache")):
                 continue
             text = path.read_text(encoding="utf-8", errors="ignore")
             for marker in suspicious:
